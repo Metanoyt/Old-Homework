@@ -1,0 +1,575 @@
+DROP TABLE reg_cambios_cancion;
+DROP TABLE temporal;
+DROP TABLE listaR_cancion;
+DROP TABLE lista_de_reproduccion;
+DROP TABLE usuario;
+DROP TABLE genero_cancion;
+DROP TABLE listar_cancion;
+DROP TABLE album;
+DROP TABLE artista;
+DROP TABLE cancion;
+DROP TABLE genero;
+DROP TABLE reg_cambios_cancion;
+
+
+--TABLAS
+CREATE TABLE genero
+    (nombre_genero VARCHAR2(20),
+     id_genero NUMBER(4),
+     PRIMARY KEY (id_genero));
+
+CREATE TABLE artista
+    (nombre_artista VARCHAR2(25),
+     genero_artista VARCHAR2(1),
+     edad_artista NUMBER(2),
+     id_artista NUMBER(3), 
+     PRIMARY KEY (id_artista));
+     
+CREATE TABLE album
+    (nombre_album VARCHAR2(35),
+     fecha_de_salida DATE,
+     id_album NUMBER(5),
+     id_creador NUMBER(3), --FK
+     PRIMARY KEY (id_album));
+     
+ALTER TABLE album add constraint album_fk FOREIGN KEY(id_creador) 
+    references artista(id_artista);
+
+CREATE TABLE cancion
+    (nombre_cancion VARCHAR2(40),
+     duracion_cancion NUMBER(4), --manejado por segundos
+     id_album_origen NUMBER(5), 
+     id_cancion NUMBER(7),
+     PRIMARY KEY (id_cancion));
+       
+     
+CREATE TABLE genero_cancion
+    (id_cancion NUMBER(7), --FK
+     id_genero NUMBER(4)); --FK
+     
+ALTER TABLE genero_cancion add constraint genero_cancion_genero_fk FOREIGN KEY(id_genero) 
+    references genero(id_genero);
+ALTER TABLE genero_cancion add constraint genero_cancion_cancion_fk FOREIGN KEY(id_cancion) 
+    references cancion(id_cancion);
+    
+CREATE TABLE usuario
+    (nick_usuario VARCHAR2(15),
+     genero_usuario CHAR(1),
+     id_usuario NUMBER(7),
+     PRIMARY KEY (id_usuario));
+    
+CREATE TABLE lista_de_reproduccion
+    (nombre_lista_de_reproduccion VARCHAR2(25),
+     id_lista_de_reproduccion NUMBER(8),
+     puntuacion_lista_de_reproduccion NUMBER(3),
+     creador_lista_de_reproduccion NUMBER(7),--id_usuario de 7 FK
+     PRIMARY KEY (id_lista_de_reproduccion));
+     
+ALTER TABLE lista_de_reproduccion add constraint lista_de_reproduccion_creador_fk FOREIGN KEY(creador_lista_de_reproduccion) 
+    references usuario(id_usuario);
+     
+CREATE TABLE listaR_cancion
+    (id_cancion NUMBER(7), -- FK
+     id_lista_de_reproduccion NUMBER(8)); --FK
+
+ALTER TABLE listaR_cancion add constraint listaR_cancion_cancion_fk FOREIGN KEY(id_cancion) 
+    references cancion(id_cancion);
+ALTER TABLE listaR_cancion add constraint listaR_cancion_LR_creador_fk FOREIGN KEY(id_lista_de_reproduccion) 
+    references lista_de_reproduccion(id_lista_de_reproduccion);
+     
+    
+CREATE TABLE reg_cambios_cancion 
+    (nombre_cancion VARCHAR2(30),
+     duracion_cancion NUMBER,
+     id_cancion NUMBER(7),
+     accion varchar2(8),
+     fecha_cambio DATE);
+     
+     
+--INSERTS
+INSERT INTO artista VALUES ('Kanye West','m',43,025);--nombre,genero,edad,id
+INSERT INTO artista VALUES ('Nujabes','m',36,027);
+INSERT INTO artista VALUES ('Matt Bellamy','m',42,028);
+INSERT INTO artista VALUES ('Sebastian Plano','m',35,029);
+
+INSERT INTO album VALUES ('Kids See Ghosts', DATE '2018-6-8' ,12345,025);--nombre,fechadesalida,id,idcreador
+INSERT INTO album VALUES ('Modal Soul', DATE '2005-11-11' ,12346,027);
+INSERT INTO album VALUES ('Absolution', DATE '203-9-3' ,12347,028);
+INSERT INTO album VALUES ('Impetus', DATE '2013-9-19' ,12348,029);
+
+INSERT INTO cancion VALUES ('Luv (Sic) Part 3',336 ,12346,1234567);--nombre,duracion,idalbum,id
+INSERT INTO cancion VALUES ('Eclipse',214 ,12346,1234568);
+INSERT INTO cancion VALUES ('Worlds End Rhapsody',341 ,12346,1234569);
+INSERT INTO cancion VALUES ('Sea Of Cloud',181 ,12346,1234570);
+INSERT INTO cancion VALUES ('Flowers',239 ,12346,1234571);
+
+INSERT INTO cancion VALUES ('Kids See Ghosts',245 ,12345,1234572);
+INSERT INTO cancion VALUES ('Feel the Love',165,12345,1234573);
+INSERT INTO cancion VALUES ('Fire',140,12345,1234574);
+INSERT INTO cancion VALUES ('Reborn',324 ,12345,1234575);
+INSERT INTO cancion VALUES ('4th Dimension',153,12345,1234576);
+
+INSERT INTO cancion VALUES ('Butterflies And Hurricanes',274,12347,1234577);
+INSERT INTO cancion VALUES ('Ruled By Secrecy',292,12347,1234578);
+INSERT INTO cancion VALUES ('Sing For Absolution',298,12347,1234579);
+INSERT INTO cancion VALUES ('Endlessly',228,12347,1234580);
+INSERT INTO cancion VALUES ('Time Is Running Out',241,12347,1234581);
+
+INSERT INTO cancion VALUES ('Impetus',469,12348,1234582);
+INSERT INTO cancion VALUES ('The World We Live In',383,12348,1234583);
+INSERT INTO cancion VALUES ('Angels',422,12348,1234584);
+INSERT INTO cancion VALUES ('In Between Worlds II',127 ,12348,1234585);
+INSERT INTO cancion VALUES ('All Given To Machinery',427,12348,1234586);
+
+-----------------------------------------------------------------------------------
+
+INSERT INTO genero VALUES ('Alternative Rock',0001);--nombre,id(4)
+INSERT INTO genero VALUES ('Rock electronico',0002);
+INSERT INTO genero VALUES ('indie rock',0003);
+INSERT INTO genero VALUES ('power ballad',0004);
+INSERT INTO genero VALUES ('Indie pop',0005);
+INSERT INTO genero VALUES ('Rock',0006);
+INSERT INTO genero VALUES ('Folk Rock',0007);
+INSERT INTO genero VALUES ('Heavy Metal',0008);
+INSERT INTO genero VALUES ('Hard Rock',0009);
+INSERT INTO genero VALUES ('Pop Rock',0010);
+INSERT INTO genero VALUES ('Funk Rock',0011);
+INSERT INTO genero VALUES ('Metalcore',0012);
+INSERT INTO genero VALUES ('Alternative Metal',0013);
+INSERT INTO genero VALUES ('Alternative Rock',0014);
+INSERT INTO genero VALUES ('Symphonic Metal',0015);
+INSERT INTO genero VALUES ('Experimental Metal',0016);
+INSERT INTO genero VALUES ('Gothic Metal',0017);
+INSERT INTO genero VALUES ('Hip Hop',0018);
+INSERT INTO genero VALUES ('Pop Rap',0019);
+INSERT INTO genero VALUES ('Jazzy Hip-Hop',0020);
+INSERT INTO genero VALUES ('Instrumental',0021);
+INSERT INTO genero VALUES ('Cool Jazz',0022);
+INSERT INTO genero VALUES ('Ambiente',0023);
+INSERT INTO genero VALUES ('Clasico Moderno',0024);
+INSERT INTO genero VALUES ('Psychedelic Rock',0025);
+
+
+INSERT INTO artista VALUES ('Imagine Dragons','m',12,1);--nombre,genero,edad,id
+INSERT INTO artista VALUES ('Mago de Oz','m',32,2);
+INSERT INTO artista VALUES ('Red Hot Chili Peppers','m',37,3);
+INSERT INTO artista VALUES ('Avenged Sevenfold','m',21,4);
+
+
+INSERT INTO album VALUES ('Night Visions', DATE '2012-9-4' ,1,1);--nombre,fechadesalida,id,idcreador
+INSERT INTO album VALUES ('Finisterra', DATE '2000-5-19' ,2,2);
+INSERT INTO album VALUES ('Californication', DATE '1999-6-8' ,3,3);
+INSERT INTO album VALUES ('By the Way', DATE '2002-7-9' ,4,3);
+INSERT INTO album VALUES ('Avenged Sevenfold', DATE '2007-10-30' ,5,4);
+INSERT INTO album VALUES ('City of Evil', DATE '2005-6-7' ,6,4);
+
+
+INSERT INTO cancion VALUES ('Radioactive',186 ,1,1);--nombre,duracion,idalbum,id
+INSERT INTO cancion VALUES ('Tiptoe',194 ,1,2);
+INSERT INTO cancion VALUES ('Its Time',240 ,1,3);
+INSERT INTO cancion VALUES ('Demons',167 ,1,4);
+INSERT INTO cancion VALUES ('On Top of the World',192 ,1,5);
+INSERT INTO cancion VALUES ('Amsterdam',241 ,1,6);
+INSERT INTO cancion VALUES ('Hear Me',235 ,1,7);
+INSERT INTO cancion VALUES ('Every Night',217 ,1,8);
+INSERT INTO cancion VALUES ('Bleeding Out',223 ,1,9);
+INSERT INTO cancion VALUES ('Underdog',209 ,1,10);
+
+INSERT INTO cancion VALUES ('La Danza Del Fuego',313 ,2,11);
+INSERT INTO cancion VALUES ('Hasta que el Cuerpo Aguante',273 ,2,12);
+INSERT INTO cancion VALUES ('Fiesta Pagana',297 ,2,13);
+INSERT INTO cancion VALUES ('El Que Quiera Entender Que Entienda',477 ,2,14);
+INSERT INTO cancion VALUES ('Finisterra',917 ,2,15);
+
+INSERT INTO cancion VALUES ('Otherside',255 ,3,16);
+INSERT INTO cancion VALUES ('Californication',330 ,3,17);
+
+INSERT INTO cancion VALUES ('By the Way',216 ,4,18);
+INSERT INTO cancion VALUES ('The Zephyr Song',235 ,4,19);
+INSERT INTO cancion VALUES ('Universally Speaking',259 ,4,20);
+
+INSERT INTO cancion VALUES ('Almost Easy',234 ,5,21);
+INSERT INTO cancion VALUES ('Afterlife',352 ,5,22);
+INSERT INTO cancion VALUES ('Gunslinger',252 ,5,23);
+INSERT INTO cancion VALUES ('Brompton Cocktail',253 ,5,24);
+INSERT INTO cancion VALUES ('A Little Piece of Heaven',481 ,5,25);
+
+INSERT INTO cancion VALUES ('Burn It Down',299 ,6,26);
+INSERT INTO cancion VALUES ('Blinded in Chains',394 ,6,27);
+INSERT INTO cancion VALUES ('Strength of the World',552 ,6,28);
+INSERT INTO cancion VALUES ('Betrayed',406 ,6,29);
+INSERT INTO cancion VALUES ('M.I.A',526 ,6,30);
+
+
+INSERT INTO genero_cancion VALUES (1,0001);--idcancion,idgenero
+INSERT INTO genero_cancion VALUES (1,0002);
+INSERT INTO genero_cancion VALUES (2,0002);
+INSERT INTO genero_cancion VALUES (2,0003);
+INSERT INTO genero_cancion VALUES (3,0003);
+INSERT INTO genero_cancion VALUES (4,0003);
+INSERT INTO genero_cancion VALUES (4,0004);
+INSERT INTO genero_cancion VALUES (5,0003);
+INSERT INTO genero_cancion VALUES (5,0005);
+INSERT INTO genero_cancion VALUES (6,0001);
+INSERT INTO genero_cancion VALUES (6,0003);
+INSERT INTO genero_cancion VALUES (6,0005);
+INSERT INTO genero_cancion VALUES (7,0001);
+INSERT INTO genero_cancion VALUES (7,0002);
+INSERT INTO genero_cancion VALUES (8,0001);
+INSERT INTO genero_cancion VALUES (9,0001);
+INSERT INTO genero_cancion VALUES (9,0002);
+INSERT INTO genero_cancion VALUES (10,0001);
+INSERT INTO genero_cancion VALUES (11,0007);
+INSERT INTO genero_cancion VALUES (11,0008);
+INSERT INTO genero_cancion VALUES (12,0006);
+INSERT INTO genero_cancion VALUES (13,0007);
+INSERT INTO genero_cancion VALUES (13,0008);
+INSERT INTO genero_cancion VALUES (14,0008);
+INSERT INTO genero_cancion VALUES (14,0009);
+INSERT INTO genero_cancion VALUES (15,0006);
+INSERT INTO genero_cancion VALUES (16,0001);
+INSERT INTO genero_cancion VALUES (17,0001);
+INSERT INTO genero_cancion VALUES (18,0001);
+INSERT INTO genero_cancion VALUES (18,0010);
+INSERT INTO genero_cancion VALUES (18,0011);
+INSERT INTO genero_cancion VALUES (19,0001);
+INSERT INTO genero_cancion VALUES (20,0001);
+INSERT INTO genero_cancion VALUES (20,0010);
+INSERT INTO genero_cancion VALUES (21,0001);
+INSERT INTO genero_cancion VALUES (21,0009);
+INSERT INTO genero_cancion VALUES (22,0008);
+INSERT INTO genero_cancion VALUES (23,0012);
+INSERT INTO genero_cancion VALUES (24,0012);
+INSERT INTO genero_cancion VALUES (25,0013);
+INSERT INTO genero_cancion VALUES (25,0014);
+INSERT INTO genero_cancion VALUES (25,0015);
+INSERT INTO genero_cancion VALUES (25,0016);
+INSERT INTO genero_cancion VALUES (26,0012);
+INSERT INTO genero_cancion VALUES (26,0013);
+INSERT INTO genero_cancion VALUES (27,0012);
+INSERT INTO genero_cancion VALUES (27,0013);
+INSERT INTO genero_cancion VALUES (28,0012);
+INSERT INTO genero_cancion VALUES (28,0013);
+INSERT INTO genero_cancion VALUES (29,0012);
+INSERT INTO genero_cancion VALUES (29,0013);
+INSERT INTO genero_cancion VALUES (30,0012);
+INSERT INTO genero_cancion VALUES (30,0013);
+INSERT INTO genero_cancion VALUES (1234582,0023);
+INSERT INTO genero_cancion VALUES (1234583,0023);
+INSERT INTO genero_cancion VALUES (1234584,0023);
+INSERT INTO genero_cancion VALUES (1234585,0023);
+INSERT INTO genero_cancion VALUES (1234586,0023);
+INSERT INTO genero_cancion VALUES (1234582,0024);
+INSERT INTO genero_cancion VALUES (1234583,0024);
+INSERT INTO genero_cancion VALUES (1234584,0024);
+INSERT INTO genero_cancion VALUES (1234585,0024);
+INSERT INTO genero_cancion VALUES (1234586,0024);
+INSERT INTO genero_cancion VALUES (1234582,0021);
+INSERT INTO genero_cancion VALUES (1234583,0021);
+INSERT INTO genero_cancion VALUES (1234584,0021);
+INSERT INTO genero_cancion VALUES (1234585,0021);
+INSERT INTO genero_cancion VALUES (1234586,0021);
+INSERT INTO genero_cancion VALUES (1234567,0022);
+INSERT INTO genero_cancion VALUES (1234568,0022);
+INSERT INTO genero_cancion VALUES (1234569,0022);
+INSERT INTO genero_cancion VALUES (1234570,0022);
+INSERT INTO genero_cancion VALUES (1234571,0022);
+INSERT INTO genero_cancion VALUES (1234567,0020);
+INSERT INTO genero_cancion VALUES (1234568,0020);
+INSERT INTO genero_cancion VALUES (1234569,0020);
+INSERT INTO genero_cancion VALUES (1234570,0020);
+INSERT INTO genero_cancion VALUES (1234571,0020);
+INSERT INTO genero_cancion VALUES (1234570,0021);
+INSERT INTO genero_cancion VALUES (1234571,0021);
+INSERT INTO genero_cancion VALUES (1234577,0014);
+INSERT INTO genero_cancion VALUES (1234578,0014);
+INSERT INTO genero_cancion VALUES (1234579,0014);
+INSERT INTO genero_cancion VALUES (1234580,0014);
+INSERT INTO genero_cancion VALUES (1234581,0014);
+INSERT INTO genero_cancion VALUES (1234572,0018);
+INSERT INTO genero_cancion VALUES (1234573,0018);
+INSERT INTO genero_cancion VALUES (1234574,0018);
+INSERT INTO genero_cancion VALUES (1234575,0018);
+INSERT INTO genero_cancion VALUES (1234576,0018);
+INSERT INTO genero_cancion VALUES (1234572,0019);
+INSERT INTO genero_cancion VALUES (1234573,0019);
+INSERT INTO genero_cancion VALUES (1234574,0019);
+INSERT INTO genero_cancion VALUES (1234575,0019);
+INSERT INTO genero_cancion VALUES (1234576,0019);
+INSERT INTO genero_cancion VALUES (1234572,0025);
+
+
+
+
+
+INSERT INTO usuario VALUES('Draxter','m',1);
+INSERT INTO usuario VALUES('Meta','m',2);
+INSERT INTO usuario VALUES('Eters','m',3);
+
+
+INSERT INTO lista_de_reproduccion VALUES('Chill',1,6,1);--nombre id calificacion creador
+INSERT INTO lista_de_reproduccion VALUES('Out',2,3,1);
+INSERT INTO lista_de_reproduccion VALUES('Sport',3,8,1);
+INSERT INTO lista_de_reproduccion VALUES('Work',4,5,2);
+INSERT INTO lista_de_reproduccion VALUES('Games',5,6,3);
+
+
+INSERT INTO listaR_cancion VALUES(16,1);
+INSERT INTO listaR_cancion VALUES(17,1);
+INSERT INTO listaR_cancion VALUES(18,1);
+INSERT INTO listaR_cancion VALUES(19,1);
+INSERT INTO listaR_cancion VALUES(20,1);
+
+INSERT INTO listaR_cancion VALUES(1,2);
+INSERT INTO listaR_cancion VALUES(2,2);
+INSERT INTO listaR_cancion VALUES(3,2);
+INSERT INTO listaR_cancion VALUES(4,2);
+INSERT INTO listaR_cancion VALUES(5,2);
+INSERT INTO listaR_cancion VALUES(6,2);
+INSERT INTO listaR_cancion VALUES(7,2);
+INSERT INTO listaR_cancion VALUES(8,2);
+INSERT INTO listaR_cancion VALUES(9,2);
+INSERT INTO listaR_cancion VALUES(10,2);
+
+INSERT INTO listaR_cancion VALUES(21,3);
+INSERT INTO listaR_cancion VALUES(22,3);
+INSERT INTO listaR_cancion VALUES(23,3);
+INSERT INTO listaR_cancion VALUES(24,3);
+INSERT INTO listaR_cancion VALUES(25,3);
+INSERT INTO listaR_cancion VALUES(26,3);
+INSERT INTO listaR_cancion VALUES(27,3);
+INSERT INTO listaR_cancion VALUES(28,3);
+INSERT INTO listaR_cancion VALUES(29,3);
+INSERT INTO listaR_cancion VALUES(30,3);
+
+INSERT INTO listaR_cancion VALUES(11,4);
+INSERT INTO listaR_cancion VALUES(12,4);
+INSERT INTO listaR_cancion VALUES(13,4);
+INSERT INTO listaR_cancion VALUES(14,4);
+INSERT INTO listaR_cancion VALUES(15,4);
+
+INSERT INTO listaR_cancion VALUES(1,5);
+INSERT INTO listaR_cancion VALUES(11,5);
+INSERT INTO listaR_cancion VALUES(12,5);
+INSERT INTO listaR_cancion VALUES(13,5);
+INSERT INTO listaR_cancion VALUES(16,5);
+INSERT INTO listaR_cancion VALUES(19,5);
+INSERT INTO listaR_cancion VALUES(22,5);
+INSERT INTO listaR_cancion VALUES(25,5);
+INSERT INTO listaR_cancion VALUES(30,5);
+
+
+
+
+---------------------------------------------------------------
+--TRIGGER
+CREATE OR REPLACE TRIGGER tiud_canciones
+    BEFORE INSERT OR UPDATE OF  nombre_cancion OR DELETE 
+    ON cancion
+    FOR EACH ROW
+    DECLARE
+        v_accion varchar2(8);
+    BEGIN
+        IF inserting or updating then 
+            IF inserting then
+                v_accion := 'INSERT';
+                INSERT INTO reg_cambios_cancion 
+                    VALUES (:NEW.nombre_cancion, :NEW.duracion_cancion, :NEW.id_cancion, v_accion, SYSDATE);
+            ELSE 
+                v_accion :='UPDATE';
+            INSERT INTO reg_cambios_cancion 
+                VALUES (:NEW.nombre_cancion, :NEW.duracion_cancion, :NEW.id_cancion, v_accion, SYSDATE);
+           END IF; 
+        ELSE
+            v_accion :='DELETE';
+            INSERT INTO reg_cambios_cancion 
+                VALUES  (:old.nombre_cancion, :old.duracion_cancion, :old.id_cancion, v_accion, SYSDATE);
+        END IF;
+    
+    END;
+/
+
+--INDICES
+CREATE INDEX id_cancion_idx ON cancion (id_cancion);
+CREATE INDEX id_genero_idx ON genero (id_genero);
+CREATE INDEX nombre_cancion_idx ON cancion (nombre_cancion);
+CREATE INDEX id_cancion_ListaR_idx ON listaR_cancion (id_cancion);
+CREATE INDEX id_lista_de_reproduccion_idx ON listaR_cancion (id_lista_de_reproduccion);
+CREATE INDEX id_cancion_gc_idx ON genero_cancion (id_cancion);
+CREATE INDEX id_genero_gc_idx ON genero_cancion (id_genero);
+CREATE INDEX nombre_artista_ar_idx ON  artista(nombre_artista);
+CREATE INDEX nombre_album_al_idx ON album(nombre_album);
+
+
+--procedimiento integrado
+
+CREATE TABLE temporal(
+    info_artista varchar2(40),
+    info_album varchar2(100),
+    info_cancion varchar2(500));
+    
+
+CREATE OR REPLACE FUNCTION inserta_cancion(Datos varchar2, idAlbum NUMBER) 
+    return number is idTemp NUMBER;
+    newIdTemp NUMBER;
+    nuevoNombre VARCHAR2(40);
+    nuevaDuracion NUMBER(4);
+BEGIN
+    nuevoNombre := trim(regexp_substr(Datos, '[^,]+', 1, 1));
+    select id_cancion into idTemp from cancion where nombre_cancion= nuevoNombre;
+    return (idTemp);
+exception
+    when NO_DATA_FOUND then
+        nuevaDuracion := TO_NUMBER(regexp_substr(Datos, '[^,]+', 1, 2));
+        select max(id_cancion) into newIdTemp from cancion;
+        insert into cancion values(nuevoNombre, nuevaDuracion, idAlbum, newIdTemp+1);--nombre,duracion,idalbum,id
+        select id_cancion into idTemp from cancion where nombre_cancion= nuevoNombre;
+        return (idTemp+1);
+END;
+/
+
+CREATE OR REPLACE FUNCTION inserta_album(nombreAlbum VARCHAR2, idCreador NUMBER) 
+    return number is idTemp NUMBER(5);
+    newIdTemp NUMBER(5);
+BEGIN
+    select id_album into idTemp from album where nombre_album= trim(nombreAlbum);
+        return (idTemp);
+    exception 
+    WHEN NO_DATA_FOUND then
+        select max(id_album) into newIdTemp from album;
+        insert into album  values(nombreAlbum, SYSDATE ,newIdTemp+1, idCreador);
+        select id_album into idTemp from album where nombre_album = trim(nombreAlbum);
+        return (idTemp);
+END;
+/
+
+CREATE OR REPLACE FUNCTION inserta_artista(DatosArtista VARCHAR2) 
+    return number is idTemp NUMBER;
+    newIdTemp NUMBER;
+    nuevoNombre VARCHAR2(25);
+    nuevoGenero CHAR(1);
+    nuevaEdad NUMBER(2);
+BEGIN
+    select id_artista into idTemp from artista where nombre_artista= trim((regexp_substr(DatosArtista, '[^,]+', 1, 1)));
+    return (idTemp);
+    exception
+    when NO_DATA_FOUND then
+        select max(id_artista) into newIdTemp from artista;
+        nuevoNombre := trim(regexp_substr(DatosArtista, '[^,]+', 1, 1));
+        nuevoGenero := TO_CHAR(trim(regexp_substr(DatosArtista, '[^,]+', 1, 2)));
+        nuevaEdad:=TO_NUMBER(trim(regexp_substr(DatosArtista, '[^,]+', 1, 3)));
+        insert into artista  values(nuevoNombre,nuevoGenero,nuevaEdad, newIdTemp+1);--nombre,genero,edad,id
+        select id_artista into idTemp from artista where nombre_artista= nuevoNombre;
+        return (newIdTemp+1);
+END;
+/
+
+
+--la tabla temporal debera tener las columnas info_artista info_album y info_cancion
+create or replace procedure normalize_temporal as
+--debe tener la forma nombre , genero , edad | nombre_album |nombrecancion , duracion - nombrecancion , duracion
+    t_DataCancion varchar2(500);
+    t_datosSCancion varchar2(100);
+    t_id_artista number(3);
+    t_id_album number(5);
+    t_id_cancion number(7);
+    begin
+        for Datos in (select * from temporal) loop
+            t_id_artista := inserta_artista(Datos.info_artista);
+            t_id_album := inserta_album(Datos.info_album, t_id_artista);
+            t_DataCancion := Datos.info_cancion;
+            if length(t_DataCancion) > 0 then
+                    LOOP
+                        if instr(t_DataCancion, '-') > 0 then
+                            t_datosSCancion := substr(Datos.info_cancion, 1, instr(Datos.info_cancion, '-')-1);
+                            t_DataCancion := substr(Datos.info_cancion, instr(Datos.info_cancion, '-')+1);
+                        else
+                            t_datosSCancion := Datos.info_cancion;
+                            T_DataCancion := '';
+                        end if;
+                        t_id_cancion := inserta_cancion(t_datosSCancion, t_id_album);
+                    exit when t_DataCancion is null;
+            end loop;
+            end if;        
+    end loop;       
+end;
+/
+
+
+
+--insert into temporal values('laura, f , 21','icequeen','llama , 215 - hielo , 250');
+--EXECUTE normalize_temporal;
+
+--funcion
+CREATE OR REPLACE FUNCTION recomendarF(idListaHogar NUMBER)
+    return varchar2 as
+    recomendacion varchar2(40);
+    BEGIN
+    select nombre_cancion into recomendacion from 
+    (select nombre_cancion from
+     (select can.id_cancion, can.nombre_cancion from (select gc.id_cancion
+        from genero_cancion gc  join genero_cancion g on gc.id_genero = g.id_genero
+        join (select id_cancion from listaR_cancion where id_lista_de_reproduccion =1) d on d.id_cancion = g.id_cancion  --idListaHogar 
+            where gc.id_cancion != d.id_cancion
+        group by gc.id_cancion order by  count(gc.id_cancion)  desc) s
+        join (cancion can ) on s.id_cancion = can.id_cancion
+        minus (select c.id_cancion, c.nombre_cancion from 
+            listaR_cancion lr join cancion c on lr.id_cancion = c.id_cancion 
+                where id_lista_de_reproduccion =1) ) where rownum <= 1);  --idListaHogar       
+    return recomendacion;
+END;
+/
+--procedimientos adicionales
+CREATE OR REPLACE PROCEDURE agregar_cancion_a_lista (id_lista_r IN NUMBER,  id_cancion_nueva IN NUMBER)
+IS 
+BEGIN 
+    INSERT INTO  listaR_cancion  VALUES (id_cancion_nueva, id_lista_r);
+END;
+/
+
+
+CREATE OR REPLACE PROCEDURE borrar_cancion_de_lista (id_lista_r IN NUMBER,  id_cancion_nueva IN NUMBER)
+IS 
+BEGIN 
+    DELETE FROM listaR_cancion where id_cancion =id_cancion_nueva and id_lista_de_reproduccion= id_lista_r;
+END;
+/
+
+CREATE OR REPLACE PROCEDURE crear_lista_de_reproduccion (nuevoNombre IN VARCHAR2,  idCreador in NUMBER)
+    IS 
+    maxId NUMBER;
+    BEGIN
+    select max(id_lista_de_reproduccion) into maxId  from lista_de_reproduccion;
+    INSERT INTO  lista_de_reproduccion  VALUES (nuevoNombre,maxId+1,0, idCreador);
+END;
+/
+
+var cursorCanciones REFCURSOR;
+CREATE OR REPLACE PROCEDURE mostrar_canciones_no_en_lista (id_lista_r IN NUMBER, cursorC  IN OUT sys_refcursor)
+   as 
+    BEGIN 
+     open cursorC for select c.id_cancion,c.nombre_cancion from (select * from listaR_cancion where id_lista_de_reproduccion != id_lista_r) l join cancion c on c.id_cancion= l.id_cancion;
+END;
+/
+
+
+CREATE OR REPLACE PROCEDURE mostrar_canciones_en_lista (id_lista_r IN NUMBER, cursorC  IN OUT sys_refcursor)
+    as
+    BEGIN 
+     open cursorC for select c.nombre_cancion from (select * from listaR_cancion where id_lista_de_reproduccion = id_lista_r) l join cancion c on c.id_cancion= l.id_cancion;
+     print (cursorC);
+     close cursorC;
+END;
+/
+
+CREATE OR REPLACE PROCEDURE cambiar_nombre_usuario(idusuario NUMBER, nuevoNombre VARCHAR2) 
+as
+BEGIN
+    UPDATE usuario set nombre_usuario=nuevoNombre WHERE id_usuario=idusuario;
+    commit;
+END;
+/
+SET SERVEROUTPUT ON;
+
+--EXECUTE mostrar_canciones_en_lista(1,:cursorCanciones);
+--print cursorCanciones;
